@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: institutional-os-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - institutional-network
+
+  redis:
+    image: redis:7.0
+    container_name: institutional-os-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - institutional-network
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: institutional-os-server
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - institutional-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: institutional-os-client
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    networks:
+      - institutional-network
+
+networks:
+  institutional-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
